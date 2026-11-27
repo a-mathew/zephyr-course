@@ -85,3 +85,19 @@ int led_sensor_set_inverted(const struct device *dev, bool inverted)
 		&led_sensor_api)
 
 DT_INST_FOREACH_STATUS_OKAY(LED_SENSOR_DEFINE)
+
+int led_sensor_get_status(const struct device *dev, bool *inverted, bool *led_on)
+{
+	const struct led_sensor_config *cfg = dev->config;
+	struct led_sensor_data *data = dev->data;
+	int state;
+
+	state = gpio_pin_get_dt(&cfg->led);
+	if (state < 0) {
+		return state;
+	}
+
+	*inverted = data->inverted;
+	*led_on = (state == 1);
+	return 0;
+}
